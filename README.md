@@ -1,39 +1,41 @@
-# Hi, I'm wyr
+# Hi, I'm wyr 👋
 
-软件工程硕士在读，关注 LLM 应用开发、RAG 和 Agent。正在通过可运行项目练习 Python、检索评测与后端工程。
+软件工程硕士在读，关注 **LLM 应用开发、RAG 与 Agent 工程**。目前主要通过两个可运行项目，练习检索评测、工具调用、状态持久化和后端接口设计。
 
-## Projects
+## Featured Projects
 
 ### [RAG QA System](https://github.com/wangyr1116/rag-qa-system)
 
-基于固定版本 FastAPI 官方资料的检索增强问答项目，已完成第一阶段功能、单题生成演示和独立目录启动复现。
+面向版本化技术文档的检索增强问答系统。当前默认加载 Pydantic 1.10 与 2.7 两套官方资料，可针对同一问题切换版本并查看不同证据。
 
-- 处理六篇英文教程及展开后的代码示例，按标题与 token 预算切为 127 个文本块，并在入库前检查长度。
-- 使用 MiniLM + FAISS 向量检索和 BM25 关键词检索，两路各取 Top-10，通过 RRF 融合，默认返回 Top-3。
-- 提供问答页面及 `/search`、`/prepare`、`/query` 接口，展示候选原文、匹配引用与阶段耗时；检索和提示词准备不依赖生成密钥。
-- 在冻结的六题同语料独立测试中，指定来源与证据字符串命中率：向量 Top-3 为 3/6，融合 Top-3 为 4/6。该小样本结果不是答案准确率，也不代表稳定泛化提升。
+- 使用 MiniLM + FAISS 与 BM25 双路召回，通过 RRF 融合；支持可选 Cross-Encoder 重排。
+- 16 篇 Pydantic 官方文档按标题和 token 预算切为 677 个文本块，保留版本、来源与内容哈希。
+- 提供 `/search`、`/prepare`、`/query` 等 FastAPI 接口和浏览器页面，展示候选证据、引用标签与阶段耗时。
+- 在 12 条 Pydantic 双版本开发用例中，Top-3 指定证据命中由 RRF 的 **7/12** 提升到重排后的 **10/12**；本机接口耗时中位数由 **12.1 ms** 增至 **182.7 ms**。
+- 保留冻结留出集与离线评测脚本，明确区分“证据命中”“引用标签匹配”和“答案正确”。
+
+> 当前边界：实验样本仍小，结果不代表稳定泛化；尚未完成系统性的回答质量、拒答可靠性和生产性能评测。
 
 ### [Support Agent](https://github.com/wangyr1116/support-agent)
 
-基于 DeepSeek 工具调用的只读技术支持 Agent 原型，可查询虚构工单并检索本地 FastAPI 资料。
+基于 DeepSeek Tool Calling 的只读技术支持 Agent 原型，将工单查询、资料检索和可恢复排障流程连接起来。
 
-- 实现按编号查工单、按状态筛选工单、本地 RAG 检索三个工具，支持 JSON 参数解析、工具注册与参数校验。
-- 支持多轮工具调用与结果回传，已验证先查工单、再根据标题检索、最后综合回答的流程。
-- 分别限制模型请求轮数和工具执行总次数，处理查询失败、请求异常与输出截断；通过本地模拟验证正常返回及两种上限。
-- 提供 FastAPI `POST /ask` 与本地网页，展示回答、实际工具调用记录和候选资料；也可通过终端或 `run_agent(question)` 使用。每次提交是独立任务，不支持跨任务记忆。
-- 工单均为虚构数据，引用支持仍需人工核对，不作为生产系统或实际工单根因诊断。
+- 通过 MCP 子进程查询只读 SQLite 工单，并调用 RAG `/search` 接口检索 FastAPI 资料。
+- 支持按工单类别选择排障策略，并记录模型实际执行的工具、参数、结果和失败原因。
+- 使用 SQLite 保存排障会话：支持刷新后找回、同一工单多会话、补充报错详情、生成建议、复测续办和确认解决。
+- 为模型轮数、工具次数和检索重试设置明确上限；超时或工具失败时保留已经取得的结果，并返回结构化错误。
+- 提供 FastAPI 接口、网页演示和离线模拟验证；模型与检索可用固定响应替代，MCP 与 SQLite 链路仍真实运行。
 
-## Technologies
+> 当前边界：工单为虚构数据，系统只读；候选资料不能自动证明实际根因，排障结果仍需用户复测确认。
 
-- 项目中已使用：Python、FastAPI、Pydantic、Sentence Transformers、FAISS、BM25、Git / uv。
-- 持续学习：Python 基础、Transformer / LLM 原理、检索与生成评测、Agent 工具调用。
+## Tech Stack
 
-## Progress
+`Python` · `FastAPI` · `Pydantic` · `Sentence Transformers` · `FAISS` · `BM25` · `Cross-Encoder` · `MCP` · `SQLite` · `Git` · `uv`
 
-- [x] RAG 问答服务与浏览器页面
-- [x] 固定版本真实资料、token 预算切块与混合检索
-- [x] 独立测试记录、单题引用支持核查与独立目录启动复现
-- [x] Support Agent 三个只读工具、多轮调用闭环与执行上限验证
-- [x] Support Agent HTTP 接口、网页与工具记录展示
+## Current Focus
+
+- 为 RAG 补充更系统的鲁棒性与变形测试，继续记录失败案例，而不只看单一命中率。
+- 完善 Agent 工作流的可观测性、失败恢复和可复现验证。
+- 持续学习 Python、LLM 原理、检索评测与后端工程。
 
 GitHub: [wangyr1116](https://github.com/wangyr1116)
