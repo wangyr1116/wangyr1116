@@ -42,7 +42,7 @@ flowchart LR
 
 ## 运行与验证
 
-- [Docker Compose 配置及演示步骤](https://github.com/wangyr1116/api-portal#readme)
+- [一键部署与五分钟故障演示](https://github.com/wangyr1116/api-portal#快速部署推荐)
 - 业务闭环及跨服务 Trace 13/13；容器业务冒烟 14/14、命名卷恢复 7/7。
 - 本机使用模拟支付渠道和合成业务数据；部署范围为单机多服务与命名卷恢复。
 
