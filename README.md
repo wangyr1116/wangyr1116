@@ -2,6 +2,10 @@
 
 关注 Python 后端、Agent/RAG 工程和可靠业务系统。以下三个仓库围绕 API 接入故障诊断组成一套本地可运行的退款支持沙箱，可独立演示，也可使用 Docker Compose 联调。
 
+> **模拟退款故障实验** · [Portal 交付分支](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split) · [Support 交付分支](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split)
+>
+> [7 个故障场景](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/FAULT_SUITE.md)涵盖请求未到达渠道、受理后超时、回调确认丢失等情况。分库版通过[跨服务验收 18/18、保留数据卷重建容器后的恢复检查 11/11](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/SPLIT_SANDBOX.md)。复现请将 Portal 和 Support 同时切到 `delivery/refund-split`，RAG 保持 main。
+
 ## 项目展示
 
 | 项目 | 业务功能 | 核心技术 |
@@ -15,7 +19,8 @@ flowchart LR
     U[退款申请] --> P[Portal / MySQL]
     P --> O[Outbox / Worker]
     O --> C[模拟支付渠道]
-    C -->|查询与回调| P
+    P -->|主动查单| C
+    C -->|签名回调| P
     P -->|异常工单| S[Support / Agent & Workflow]
     S -->|只读查询与诊断回填| P
     S --> R[RAG 检索服务]
@@ -32,7 +37,7 @@ flowchart LR
 
 ### Agent 与 Workflow 的选型
 
-- 固定 Workflow 优先，遇到证据冲突或不明确情形升级动态 MCP Agent；资金写操作由 Portal 的业务规则与受控执行器管理。
+- 交付分支的异步退款工单按原单证据处理，归属冲突转人工。一般工单可由只读 Agent 补查。7 个场景的 16 份快照均由固定流程处理，未验证 Agent 增益。
 - M4 原始 30 道合成留出工单实验中，两种模式均通过 28/30；Agent 合理转人工 11/11，Workflow 9/11。混合策略已通过真实模型单例冒烟，仍待独立三模式评测。[对照实验](https://github.com/wangyr1116/support-agent/blob/main/docs/M4_HOLDOUT_EXPERIMENT_REPORT.md)
 
 ### RAG 知识库与效果评测
@@ -43,7 +48,7 @@ flowchart LR
 ## 运行与验证
 
 - [一键部署与五分钟故障演示](https://github.com/wangyr1116/api-portal#快速部署推荐)
-- 业务闭环及跨服务 Trace 13/13；容器业务冒烟 14/14、命名卷恢复 7/7。
+- 历史单库版业务闭环及跨服务 Trace 13/13；容器业务冒烟 14/14、命名卷恢复 7/7。
 - 本机使用模拟支付渠道和合成业务数据；部署范围为单机多服务与命名卷恢复。
 
 ## 技术与学习方向
