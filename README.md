@@ -14,20 +14,7 @@
 | [Support Agent](https://github.com/wangyr1116/support-agent) | 规则优先的混合诊断、MCP 只读工具、受控复测、排障历史 | Tool Calling、MCP、Workflow、SQLite、SSE |
 | [RAG QA System](https://github.com/wangyr1116/rag-qa-system) | 动态文档知识库、混合检索、Redis 缓存及检索评测 | FAISS、BM25、RRF、Cross-Encoder、Redis、SQLite |
 
-```mermaid
-flowchart LR
-    U[退款申请] --> P[Portal / MySQL]
-    P --> O[Outbox / Worker]
-    O --> C[模拟支付渠道]
-    P -->|主动查单| C
-    C -->|签名回调| P
-    P -->|异常工单| S[Support / Agent & Workflow]
-    S -->|只读查询与诊断回填| P
-    S --> R[RAG 检索服务]
-    R --> K[SQLite 知识库]
-    R --> X[Redis 缓存]
-    P --> V[接入方确认结案]
-```
+[![退款超时后的两条恢复路径、工单诊断与结案流程](assets/refund-overview.svg)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-overview.svg)
 
 ### 退款一致性与异步补偿
 
