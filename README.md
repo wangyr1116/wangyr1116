@@ -1,6 +1,10 @@
 # 软件工程硕士 · Python 后端 / AI 应用开发
 
-我主要用 Python 做后端和 AI 应用开发。最近在做一套退款排障系统，商家门户负责处理退款，技术支持人员通过工单查明进度和异常原因。项目使用模拟支付渠道和合成数据。
+| 项目 | 业务功能 | 核心技术 |
+|---|---|---|
+| [API 接入支持门户](https://github.com/wangyr1116/api-portal) | 模拟支付渠道、异步退款、对账补偿与异常建单 | FastAPI、MySQL、事务、行锁、幂等、Webhook |
+| [Support Agent](https://github.com/wangyr1116/support-agent) | 规则优先的混合诊断、MCP 只读工具、受控复测、排障历史 | Tool Calling、MCP、Workflow、SQLite、SSE |
+| [RAG QA System](https://github.com/wangyr1116/rag-qa-system) | 动态文档知识库、混合检索、Redis 缓存及检索评测 | FAISS、BM25、RRF、Cross-Encoder、Redis、SQLite |
 
 ## 异步退款与故障恢复
 
@@ -16,7 +20,7 @@
 
 在 30 条独立留出的合成工单中，固定流程和 Agent 各通过 28 条。11 条应当转人工的工单中，固定流程正确转交了 9 条，Agent 正确转交了 11 条，但耗时更长。
 
-另一次故障实验产生了 16 份异步退款工单快照，固定流程就能处理全部快照。这组实验验证了分流规则，无法据此判断 Agent 能否提高排障效率。
+[DeepSeek API 补查实验](docs/refund-retry-comparison.md)使用模拟工具对比了 4 个合成场景。固定流程通过 3 项，增加一次原单重查后与 Hybrid 均通过 4 项。对于短暂的查询超时，按原编号重查一次就能确认结果，无需调用模型。
 
 ## [RAG 知识库](https://github.com/wangyr1116/rag-qa-system)与效果评测
 
