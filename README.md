@@ -14,7 +14,7 @@
 | [Support Agent](https://github.com/wangyr1116/support-agent) | 规则优先的混合诊断、MCP 只读工具、受控复测、排障历史 | Tool Calling、MCP、Workflow、SQLite、SSE |
 | [RAG QA System](https://github.com/wangyr1116/rag-qa-system) | 动态文档知识库、混合检索、Redis 缓存及检索评测 | FAISS、BM25、RRF、Cross-Encoder、Redis、SQLite |
 
-[![退款超时后的两条恢复路径、工单诊断与结案流程](assets/refund-overview.svg)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-overview.svg)
+[![Support Agent 补查示例：只读工具、手册检索与归属复核](assets/refund-overview.svg?v=2)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-overview.svg)
 
 ### 退款一致性与异步补偿
 
