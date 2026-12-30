@@ -1,43 +1,29 @@
 # 软件工程硕士 · Python 后端 / AI 应用开发
 
-关注 Python 后端、Agent/RAG 工程和可靠业务系统。以下三个仓库围绕 API 接入故障诊断组成一套本地可运行的退款支持沙箱，可独立演示，也可使用 Docker Compose 联调。
+我主要用 Python 做后端和 AI 应用开发。最近在做一套退款排障系统，商家门户负责处理退款，技术支持人员通过工单查明进度和异常原因。项目使用模拟支付渠道和合成数据。
 
-> **模拟退款故障实验** · [Portal 交付分支](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split) · [Support 交付分支](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split)
->
-> [7 个故障场景](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/FAULT_SUITE.md)涵盖请求未到达渠道、受理后超时、回调确认丢失等情况。分库版通过[跨服务验收 18/18、保留数据卷重建容器后的恢复检查 11/11](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/SPLIT_SANDBOX.md)。复现请将 Portal 和 Support 同时切到 `delivery/refund-split`，RAG 保持 main。
+## 异步退款与故障恢复
 
-## 项目展示
+[![退款提交、主动查单、签名回调和终态保护](assets/refund-backend.svg)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-backend.svg)
 
-| 项目 | 业务功能 | 核心技术 |
-|---|---|---|
-| [API 接入支持门户](https://github.com/wangyr1116/api-portal) | 异步退款、金额预占、Outbox、对账补偿、异常工单及人工确认 | FastAPI、MySQL、事务、行锁、幂等、Webhook |
-| [Support Agent](https://github.com/wangyr1116/support-agent) | 规则优先的混合诊断、MCP 只读工具、受控复测、排障历史 | Tool Calling、MCP、Workflow、SQLite、SSE |
-| [RAG QA System](https://github.com/wangyr1116/rag-qa-system) | 动态文档知识库、混合检索、Redis 缓存及检索评测 | FAISS、BM25、RRF、Cross-Encoder、Redis、SQLite |
+[API Portal 源码](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split) · [7 个故障场景](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/FAULT_SUITE.md) · [跨服务验收 18/18，保留数据卷重建容器后恢复检查 11/11](https://github.com/wangyr1116/api-portal/blob/delivery/refund-split/docs/SPLIT_SANDBOX.md)
 
-[![30 元退款超时后的查单、回调与工单分流](assets/refund-case-flow.svg)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-case-flow.svg)
+## 工单排障与只读 Agent
 
-### 退款一致性与异步补偿
+[![Workflow 如何核对原单、Agent 如何补查，以及程序如何复核证据](assets/refund-investigation.svg)](https://github.com/wangyr1116/wangyr1116/blob/main/assets/refund-investigation.svg)
 
-- 退款预占与 Outbox 同一事务提交，订单行锁和幂等键保护余额；渠道调用在事务外执行，结果未知保留预占，通过原任务、查询、Webhook 或对账确定终态。
-- Worker 支持租约、退避、死信、受控重放，异常退款自动生成关联工单。
-- 真实 MySQL 与模拟渠道验收中，异步退款 8/8、任务队列 7/7、死信重放 7/7；[业务与部署报告](https://github.com/wangyr1116/api-portal/blob/main/docs/M5_DOCKER_DEPLOYMENT_REPORT.md)。
+[Support Agent 源码](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) · [Workflow 与 Agent 对照实验](https://github.com/wangyr1116/support-agent/blob/main/docs/M4_HOLDOUT_EXPERIMENT_REPORT.md)
 
-### Agent 与 Workflow 的选型
+在 30 条独立留出的合成工单中，固定流程和 Agent 各通过 28 条。11 条应当转人工的工单中，固定流程正确转交了 9 条，Agent 正确转交了 11 条，但耗时更长。
 
-- 交付分支的异步退款工单按原单证据处理，归属冲突转人工。一般工单可由只读 Agent 补查。7 个场景的 16 份快照均由固定流程处理，未验证 Agent 增益。
-- M4 原始 30 道合成留出工单实验中，两种模式均通过 28/30；Agent 合理转人工 11/11，Workflow 9/11。混合策略已通过真实模型单例冒烟，仍待独立三模式评测。[对照实验](https://github.com/wangyr1116/support-agent/blob/main/docs/M4_HOLDOUT_EXPERIMENT_REPORT.md)
+另一次故障实验产生了 16 份异步退款工单快照，固定流程就能处理全部快照。这组实验验证了分流规则，无法据此判断 Agent 能否提高排障效率。
 
-### RAG 知识库与效果评测
+## [RAG 知识库](https://github.com/wangyr1116/rag-qa-system)与效果评测
 
-- 文档增删改、来源和版本过滤，SQLite 持久化元数据，重启恢复 FAISS/BM25 索引。Redis 检索缓存通过索引版本隔离、TTL 与失败降级保持可用性。
-- 100 道合成检索题含 33 道留出题；30 道可回答留出题上 RRF Top-3 命中 27/30，BM25 为 24/30；90 道可回答题整体 BM25 排名表现更优。指标针对证据检索。[实验报告](https://github.com/wangyr1116/rag-qa-system/blob/main/docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)
+知识库为工单排障提供可追溯的手册片段。系统用 SQLite 保存文档和版本，用 Redis 缓存检索结果。缓存超时时仍可在本地检索。
 
-## 运行与验证
+在 100 道合成题中，33 道用于留出测试。其中 30 道可回答题里，融合检索有 27 道在前三条结果中找到了指定证据，BM25 有 24 道。在全部 90 道可回答题上，BM25 的首条相关结果平均排名更靠前。[实验报告](https://github.com/wangyr1116/rag-qa-system/blob/main/docs/M5_KNOWLEDGE_PERSISTENCE_REPORT.md)
 
-- [一键部署与五分钟故障演示](https://github.com/wangyr1116/api-portal#快速部署推荐)
-- 历史单库版业务闭环及跨服务 Trace 13/13；容器业务冒烟 14/14、命名卷恢复 7/7。
-- 本机使用模拟支付渠道和合成业务数据；部署范围为单机多服务与命名卷恢复。
+## 本地运行
 
-## 技术与学习方向
-
-`Python` · `FastAPI` · `MySQL` · `SQLite` · `Redis` · `Docker Compose` · `MCP` · `SSE` · `RAG` · `Git`
+使用 [Docker Compose 部署](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐) 时，将 API Portal 和 Support Agent 切换到 `delivery/refund-split` 分支，RAG QA System 使用 `main` 分支。
