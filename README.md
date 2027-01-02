@@ -10,6 +10,12 @@
 
 [排障工作台](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) · [退款后端](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split) · [技术文档知识库](https://github.com/wangyr1116/rag-qa-system)
 
+| 商家门户 · 查看异常工单 | 技术支持工作台 · 核对渠道响应 |
+|---|---|
+| [![商家门户中的退款记录与关联证据](assets/merchant-portal.png)](assets/merchant-portal.png) | [![技术支持工作台中的退款进度、处理建议与渠道记录](assets/refund-workbench.png)](assets/refund-workbench.png) |
+
+两张图来自同一次沙箱演示，点击可放大。退款单尾号 **984041**，门户记录了 30 元预占，工作台显示渠道返回 504。此时应核对原单，避免重复退款。
+
 ### 一张工单如何处理
 
 **01　保留原单，自动建单**
@@ -32,6 +38,6 @@
 
 | 想看什么 | 入口 |
 |---|---|
-| 多轮调查、日志时间线与人工操作 | [临时沙箱 · 18746](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台) · [运行截图](docs/project-evidence.md) |
-| 门户、基础诊断与知识库联调 | [Docker Compose · 18020](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐) |
+| 多轮调查、日志时间线与人工操作 | [临时沙箱 · 18746](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台) · [工作台大图](assets/refund-workbench.png) |
+| 门户、基础诊断与知识库联调 | [Docker Compose · 18020](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐) · [门户大图](assets/merchant-portal.png) |
 | 系统如何处理异常 | [真实模型验证](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/LIVE.md) · [离线回放](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/README.md) · [故障模拟、部署与检索评测](docs/project-evidence.md) |

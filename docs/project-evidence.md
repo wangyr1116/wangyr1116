@@ -1,13 +1,10 @@
 # 项目验证与演示资料
 
-<details>
-<summary>查看沙箱实拍（按钮名称已更新）</summary>
+## 同一笔退款的两个视角
 
-[![沙箱实拍：左侧选择异常工单，中央核对调查建议，右侧查看渠道 504 响应](../assets/refund-workbench.png)](../assets/refund-workbench.png)
+[商家门户](../assets/merchant-portal.png) · [技术支持工作台](../assets/refund-workbench.png)
 
-*本地合成工单，截图启用了可选模型调查。默认演示可离线查看记录和执行规则操作。*
-
-</details>
+两张图使用同一组本地合成数据。门户的 `/report` 页面展示异步退款异常工单，工作台的“渠道响应”展示启动 Agent 前可直接核对的记录。
 
 ## 分库版验收 · 异步退款与故障恢复
 
