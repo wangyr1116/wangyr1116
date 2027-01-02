@@ -1,10 +1,34 @@
-# 项目验证与演示资料
+# 退款工作台 V1.0 · 工程与实验
 
-## 同一笔退款的两个视角
+[按步骤运行](https://github.com/wangyr1116/support-agent/tree/refund-v1#体验工作台) · [商家截图](../assets/merchant-progress-v1.png) · [技术工作台截图](../assets/support-logs-v1.png) · [验收记录](https://github.com/wangyr1116/support-agent/blob/refund-v1/docs/RELEASE_V1.md)
 
-[商家门户](../assets/merchant-portal.png) · [技术支持工作台](../assets/refund-workbench.png)
+```mermaid
+flowchart TD
+ A[商家申请退款] --> B[同一事务：预占金额、退款单、Outbox]
+ B --> C[Worker 领取原任务]
+ C --> D[模拟渠道]
+ D -->|签名回调| E[终态校验与结算]
+ C -->|卡住或超时| F[退款进度页提交工单]
+ G[商家主动报障] --> H[确认订单和具体退款]
+ F --> H
+ H --> I[Agent 多轮只读取证]
+ I --> J[核验归属与证据]
+ J -->|缺少证据| K[追问或定向补查]
+ K --> I
+ J -->|人工授权| L[查原单或恢复任务]
+ L --> E
+ E --> M[核对订单金额并回复]
+ M --> N[商家确认或退回重查]
+```
 
-两张图使用同一组本地合成数据。门户的 `/report` 页面展示异步退款异常工单，工作台的“渠道响应”展示启动 Agent 前可直接核对的记录。
+| 从问题看源码 | 实现与验证 |
+|---|---|
+| 如何防止超额或重复退款 | [退款事务与回调](https://github.com/wangyr1116/api-portal/blob/refund-v1/app/m5_async_refunds.py) · [任务领取](https://github.com/wangyr1116/api-portal/blob/refund-v1/app/m5_jobs.py) · [并发和迟到回调测试](https://github.com/wangyr1116/api-portal/blob/refund-v1/scripts/verify_refund_boundary.py) |
+| 商家说“不是这笔”怎么办 | [候选与确认](https://github.com/wangyr1116/support-agent/blob/refund-v1/refund_followup.py) · [重新关联](https://github.com/wangyr1116/api-portal/blob/refund-v1/app/demo_report_links.py) · [浏览器回归](https://github.com/wangyr1116/support-agent/blob/refund-v1/scripts/check_report_ui.cjs) |
+| 什么证据允许恢复任务 | [调查和核验](https://github.com/wangyr1116/support-agent/blob/refund-v1/scripts/demo_investigation.py) · [五种情形](https://github.com/wangyr1116/support-agent/blob/refund-v1/docs/WORKSPACE_FLOW.md) |
+| 如何区分模型和规则的贡献 | [10 张工单配对回放](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/investigation) · [16 组固定证据](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/refund_rc) · [16 条模糊描述](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/clarification) |
+
+V1.0 双窗口演示使用两个仓库的 `refund-v1` 分支和临时 MySQL。下文的分库联调、早期实验、RAG 评测各有独立环境和样本。
 
 ## 分库版验收 · 异步退款与故障恢复
 

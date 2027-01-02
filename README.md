@@ -1,53 +1,31 @@
 # AI 应用开发与 Python 后端
 
-软件工程硕士在读，关注 AI 在具体业务中的可靠性。我喜欢把模型接到实际可运行的系统里，观察它如何使用工具、核对证据，以及遇到不确定的结果时如何与人协作。
+软件工程硕士在读，关注 AI 在具体业务中的可靠性。我用支付沙箱复现退款故障，观察 Agent 能查到哪些证据、什么时候需要人来判断。
 
-## 退款异常排障系统
+## 一笔 30 元退款超时，钱退了吗？
 
-**商家发起一笔 30 元退款，等到的却是 HTTP 504。钱退了吗？还要再提交一次吗？**
+商家看到提交超时，技术支持却看到后台任务已经完成。两条记录都成立。Worker 完成了提交，渠道仍可能在处理退款。此时先查原单，避免再退一次。
 
-渠道可能已经受理了请求。技术支持人员需要先查清原单的进度。我用模拟支付渠道和合成工单搭建了商家门户、排障工作台和技术文档知识库，让一笔退款从提交到核验都有记录可查。
+[技术工作台 · Agent 调查](https://github.com/wangyr1116/support-agent/tree/refund-v1)　·　[商家门户 · 异步退款](https://github.com/wangyr1116/api-portal/tree/refund-v1)　·　[启动双窗口演示](https://github.com/wangyr1116/support-agent/tree/refund-v1#体验工作台)　·　[实验与源码导航](docs/project-evidence.md)
 
-[排障工作台](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split) · [退款后端](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split) · [技术文档知识库](https://github.com/wangyr1116/rag-qa-system)
-
-| 商家门户 · 查看异常工单 | 技术支持工作台 · 核对渠道响应 |
+| 商家看到的退款进度 | 技术支持核对的时间线 |
 |---|---|
-| [![商家门户中的退款记录与关联证据](assets/merchant-portal.png)](assets/merchant-portal.png) | [![技术支持工作台中的退款进度、处理建议与渠道记录](assets/refund-workbench.png)](assets/refund-workbench.png) |
+| [![商家发起退款后收到 504](assets/merchant-progress-v1.png)](assets/merchant-progress-v1.png) | [![支持人员核对任务领取和渠道响应](assets/support-logs-v1.png)](assets/support-logs-v1.png) |
 
-两张图来自同一次沙箱演示，点击可放大。退款单尾号 **b2e45d**，门户记录了 30 元预占，工作台显示渠道返回 504。此时应核对原单，避免重复退款。
+两张图来自同一笔模拟退款，尾号 `e52ea1`。点击可放大。图中使用规则查证，开启 Agent 后可查看每一步选择的工具。
 
-### 退款超时后，怎么查清原单
+### 从报障到解决
 
-**01　保留原单，自动建单**
+1. **提交退款。** 门户在同一事务内预占金额、创建退款单和异步任务。Worker 提交超时后保留预占，商家可从进度页提交工单。
+2. **找到具体交易。** 商家也可以只说“同一单退了两次，客户只收到一笔”。技术人员按尾号、时间和金额核对候选，确认后在原工单继续查。
+3. **按证据调查。** Agent 从渠道、后台任务、商家日志和影响范围中分步选择只读工具。追问“其他退款也这样吗”时，沿用本次调查，针对性补查。
+4. **处置与确认。** 工作台按业务记录核验结论。技术人员授权查单或恢复任务，核对终态和金额后回复商家。商家确认解决或退回重查。复测另建隔离订单。
 
-门户在同一事务中预占可退额度、创建退款单并写入异步任务。Worker 提交超时后，系统保留预占并生成关联工单。幂等键防止重复提交，主动查单与签名回调共用终态校验。
+### 哪些地方值得用模型？
 
-**02　规则与 Agent 多轮查证**
+- [理解商家描述](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/clarification)　16 条合成表述中，模型正确处理 14 条，规则处理 12 条。但两笔退款金额或尾号相同时，模型也会猜错，所以工作台保留人工确认。
+- [判断退款卡在哪一步](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/investigation)　10 张沙箱工单上，Agent 调整了查询顺序，没有减少工具读取。模型初判中的 4 次无依据归因被规则拦下，固定流程也能处理这组标准场景。
 
-工作台先核对退款归属。启用 Agent 后，它根据每一步的结果选择下一项只读工具。例如，先看渠道响应，再查后台领取日志，最后检查其他退款是否也在积压。程序排除重复选择，为关键检查预留步数，并标明缺失的证据。
+## 技术文档检索与问答
 
-**03　沿着证据追问**
-
-“后台任务完成了，为什么还不能告诉商家退款成功？”工作台沿用当前退款和近期调查记录补查。任务完成只说明提交步骤结束，最终状态还要看原单。在 Docker 联调环境中，支持人员还可以检索手册，核对处理规则。
-
-**04　人工处置，隔离复测**
-
-支持人员确认后可以查单并同步原单。若想验证“渠道仍在处理时，系统会不会提前释放额度”，可另建测试单复现。原单未决时标记待跟进，回复草稿由人工确认。
-
-### 商家如何报障和确认结果
-
-付款被拒或响应超时，[模拟收银台](assets/checkout.png)会自动留单。商家可以把故障提交技术支持，也可以直接描述问题。
-
-**另一个案例 · 同一订单有两笔 30 元退款**
-
-支持人员在工单内追问，商家补充订单号或确认退款尾号。查到最终状态后，支持人员审核回复并提交，商家可以确认解决或退回重查。[双窗口演示](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#双窗口演示) · [沟通实拍](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/docs/merchant-dialog.png)
-
-[查看 Agent 调查记录与失败案例](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/LIVE.md)
-
-### 从哪里开始
-
-| 想看什么 | 入口 |
-|---|---|
-| 模拟收银台、工单沟通与退款调查 | [临时沙箱 · 18746](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台) · [工作台大图](assets/refund-workbench.png) |
-| 门户、基础诊断与知识库联调 | [Docker Compose · 18020](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐) · [门户大图](assets/merchant-portal.png) |
-| 系统如何处理异常 | [真实模型验证](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/LIVE.md) · [离线回放](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/README.md) · [故障模拟、部署与检索评测](docs/project-evidence.md) |
+[查看 RAG 项目](https://github.com/wangyr1116/rag-qa-system)　把排障手册切分成可检索的证据片段，回答附原文出处。用 BM25、FAISS、RRF 和可选重排做对照。在 10 组留出事实的 30 种问法中，融合检索前三位命中 27 次，BM25 命中 24 次。
