@@ -34,4 +34,4 @@
 |---|---|
 | 多轮调查、日志时间线与人工操作 | [临时沙箱 · 18746](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#体验工作台) · [运行截图](docs/project-evidence.md) |
 | 门户、基础诊断与知识库联调 | [Docker Compose · 18020](https://github.com/wangyr1116/api-portal/tree/delivery/refund-split#快速部署推荐) |
-| 系统如何处理异常 | [工作台离线验证](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/README.md) · [故障模拟、部署与检索评测](docs/project-evidence.md) |
+| 系统如何处理异常 | [真实模型验证](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/LIVE.md) · [离线回放](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/eval/refund_v1/README.md) · [故障模拟、部署与检索评测](docs/project-evidence.md) |
