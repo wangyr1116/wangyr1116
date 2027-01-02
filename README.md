@@ -1,8 +1,12 @@
 # AI 应用开发与 Python 后端
 
-软件工程硕士在读，关注 AI 在具体业务中的可靠性。我用支付沙箱复现退款故障，观察 Agent 能查到哪些证据、什么时候需要人来判断。
+软件工程硕士在读，关注 AI 在具体业务中的可靠性。我搭建了商家门户和技术支持工作台，让 Agent 沿着交易记录、后台任务和渠道日志排查支付异常。
 
-## 一笔 30 元退款超时，钱退了吗？
+## 支付与退款异常排查 · 技术支持 Agent
+
+商家可在模拟收银台付款、申请退款，从异常交易建单或直接描述问题。工作台支持排查支付请求失败、退款任务未领取、渠道超时和回调异常。技术人员核实原因后执行处置、回复商家，商家可以确认解决或退回重查。
+
+### 案例 · 一笔 30 元退款超时，钱退了吗？
 
 商家看到提交超时，技术支持却看到后台任务已经完成。两条记录都成立。Worker 完成了提交，渠道仍可能在处理退款。此时先查原单，避免再退一次。
 
@@ -14,18 +18,51 @@
 
 同一笔模拟退款的双端实拍，点击图片可放大。默认规则模式可直接体验，启用 Agent 需配置自己的模型权限。
 
-### 从报障到解决
+### 交易和排障如何协作
 
-1. **提交退款。** 门户在同一事务内预占金额、创建退款单和异步任务。Worker 提交超时后保留预占，商家可从进度页提交工单。
-2. **找到具体交易。** 商家也可以只说“同一单退了两次，客户只收到一笔”。技术人员按尾号、时间和金额核对候选，确认后在原工单继续查。
-3. **按证据调查。** Agent 从渠道、后台任务、商家日志和影响范围中分步选择只读工具。追问“其他退款也这样吗”时，沿用本次调查，针对性补查。
-4. **处置与确认。** 工作台按业务记录核验结论。技术人员授权查单或恢复任务，核对终态和金额后回复商家。商家确认解决或退回重查。复测另建隔离订单。
+```mermaid
+flowchart TD
+    A[商家门户] -->|申请退款| B[MySQL 事务 · 金额预占与 Outbox]
+    B --> C[Worker 领取任务]
+    C --> D[模拟支付渠道]
+    D -->|验签回调| E[退款状态机与结算]
+    A -->|异常建单或主动报障| F[技术支持工作台]
+    F --> G[Agent 多轮调查]
+    G -->|按需读取| H[交易记录 · 任务 · 渠道日志]
+    H -->|返回证据| G
+    G --> I[引用校验与语义复核]
+    I --> J[技术人员核查]
+    J -->|授权查单同步| E
+    J -->|回复处理结果| A
+```
 
-### 诊断依据与验收
+**一笔退款，查单和回调同时到达，怎么避免重复结算？**
 
-Agent 在诊断中引用本单记录，程序核对证据归属和允许的操作。另一次模型请求复核语义，出现分歧时交给技术人员。退款状态由后端根据渠道结果更新。
+同一事务内锁定订单、校验额度、预占金额并写入退款单与 Outbox。Worker 通过 `SKIP LOCKED` 和租约领取任务。遇到超时，系统保留预占，按原退款号查单。查单与回调共用终态更新逻辑，只有首次进入终态才调整金额。
 
-[查看一次真实模型调查与追问](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/docs/AGENT_V12.md) · [故障场景、源码与历史实验](docs/project-evidence.md)
+[创建退款](https://github.com/wangyr1116/api-portal/blob/refund-v1.2.1/app/m5_async_refunds.py#L288) · [任务领取](https://github.com/wangyr1116/api-portal/blob/refund-v1.2.1/app/m5_jobs.py#L245) · [终态结算](https://github.com/wangyr1116/api-portal/blob/refund-v1.2.1/app/m5_async_refunds.py#L426)
+
+**商家说“退了两次，只收到一笔”，Agent 从哪查起？**
+
+工作台结合商家补充的线索和订单记录筛选候选，支持确认和改选。选定退款后，Agent 根据已读记录决定下一步查什么，最多两轮、四个工具。追问时沿用本次调查，退款对象或状态变化后重新取证。
+
+[候选与改选](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/refund_followup.py) · [工具选择](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/scripts/agent_case.py#L144) · [追问与补查](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/scripts/demo_investigation.py#L758)
+
+**怎样防止 Agent 把“任务完成”说成“退款成功”？**
+
+数据字典分别定义任务、渠道响应和资金状态。Agent 引用证据生成诊断，服务端按本单快照检查引用和操作范围，同一模型再复核语义。存在争议时由技术人员核查。查单同步和任务恢复需要人工授权。
+
+[诊断与复核](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/scripts/agent_case.py#L95) · [操作条件](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/docs/ACTION_REGISTRY.md)
+
+### 沙箱验收
+
+| 场景 | 核对结果 |
+|---|---|
+| [查单与回调并发](https://github.com/wangyr1116/api-portal/blob/refund-v1.2.1/scripts/verify_refund_boundary.py#L48) | 30 元预占归零，累计退款 30 元。重复通知和迟到回调均未再次记账。 |
+| [真实模型调查合成工单](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/docs/AGENT_V12.md) | 两笔同额退款中，一笔已成功，另一笔提交超时。Agent 查阅渠道、任务和日志，追问影响范围时补查队列。技术人员查单核对金额后，商家确认解决。 |
+| [故障注入与双端回归](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/scripts/check_workbench.cjs) | 模拟任务停滞、渠道超时和通知投递异常，分别核对任务恢复、原单同步和隔离复测。 |
+
+[本地启动商家门户与工作台](https://github.com/wangyr1116/support-agent/tree/refund-v1.2.1#体验工作台) · [源码、验收与历史实验](docs/project-evidence.md)
 
 ## 技术文档检索与问答
 
