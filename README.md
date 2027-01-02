@@ -6,13 +6,13 @@
 
 商家看到提交超时，技术支持却看到后台任务已经完成。两条记录都成立。Worker 完成了提交，渠道仍可能在处理退款。此时先查原单，避免再退一次。
 
-[技术工作台 · Agent 调查](https://github.com/wangyr1116/support-agent/tree/refund-v1)　·　[商家门户 · 异步退款](https://github.com/wangyr1116/api-portal/tree/refund-v1)　·　[启动双窗口演示](https://github.com/wangyr1116/support-agent/tree/refund-v1#体验工作台)　·　[实验与源码导航](docs/project-evidence.md)
+[技术工作台 · Agent 调查](https://github.com/wangyr1116/support-agent/tree/refund-v1.2.1)　·　[商家门户 · 异步退款](https://github.com/wangyr1116/api-portal/tree/refund-v1.2.1)　·　[启动双窗口演示](https://github.com/wangyr1116/support-agent/tree/refund-v1.2.1#体验工作台)　·　[实验与源码导航](docs/project-evidence.md)
 
 | 商家看到的退款进度 | 技术支持核对的时间线 |
 |---|---|
-| [![商家发起退款后收到 504](assets/merchant-progress-v1.png)](assets/merchant-progress-v1.png) | [![支持人员核对任务领取和渠道响应](assets/support-logs-v1.png)](assets/support-logs-v1.png) |
+| [![商家发起退款后收到 504](assets/merchant-v121.png)](assets/merchant-v121.png) | [![支持人员核对任务领取和渠道响应](assets/workbench-v121.png)](assets/workbench-v121.png) |
 
-两张图来自同一笔模拟退款，尾号 `e52ea1`。点击可放大。图中使用规则查证，开启 Agent 后可查看每一步选择的工具。
+同一笔模拟退款的双端实拍，点击图片可放大。默认规则模式可直接体验，启用 Agent 需配置自己的模型权限。
 
 ### 从报障到解决
 
@@ -21,10 +21,11 @@
 3. **按证据调查。** Agent 从渠道、后台任务、商家日志和影响范围中分步选择只读工具。追问“其他退款也这样吗”时，沿用本次调查，针对性补查。
 4. **处置与确认。** 工作台按业务记录核验结论。技术人员授权查单或恢复任务，核对终态和金额后回复商家。商家确认解决或退回重查。复测另建隔离订单。
 
-### 哪些地方值得用模型？
+### 诊断依据与验收
 
-- [理解商家描述](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/clarification)　16 条合成表述中，模型正确处理 14 条，规则处理 12 条。但两笔退款金额或尾号相同时，模型也会猜错，所以工作台保留人工确认。
-- [判断退款卡在哪一步](https://github.com/wangyr1116/support-agent/tree/refund-v1/eval/investigation)　10 张沙箱工单上，Agent 调整了查询顺序，没有减少工具读取。模型初判中的 4 次无依据归因被规则拦下，固定流程也能处理这组标准场景。
+Agent 在诊断中引用本单记录，程序核对证据归属和允许的操作。另一次模型请求复核语义，出现分歧时交给技术人员。退款状态由后端根据渠道结果更新。
+
+[查看一次真实模型调查与追问](https://github.com/wangyr1116/support-agent/blob/refund-v1.2.1/docs/AGENT_V12.md) · [故障场景、源码与历史实验](docs/project-evidence.md)
 
 ## 技术文档检索与问答
 
