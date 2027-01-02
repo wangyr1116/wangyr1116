@@ -34,6 +34,10 @@
 
 支持人员确认后可以查单并同步原单。若想验证“渠道仍在处理时，系统会不会提前释放额度”，可另建测试单复现。原单未决时标记待跟进，回复草稿由人工确认。
 
+**05　商家确认处理结果**
+
+支持人员在工单内追问，商家补充订单号或确认退款尾号。查到最终状态后，支持人员审核回复并提交，商家可以确认解决或退回重查。[双窗口演示](https://github.com/wangyr1116/support-agent/tree/delivery/refund-split#双窗口演示) · [沟通实拍](https://github.com/wangyr1116/support-agent/blob/delivery/refund-split/docs/merchant-dialog.png)
+
 ### 从哪里开始
 
 | 想看什么 | 入口 |
